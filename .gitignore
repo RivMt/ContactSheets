@@ -1,0 +1,9 @@
+# TeX Related
+*.aux
+*.log
+*.pdf
+*.dvi
+*.synctex.gz
+
+# Project related
+res

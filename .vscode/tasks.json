@@ -1,0 +1,30 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "LuaLaTeX: Set Title & Build",
+            "type": "shell",
+            "command": "lualatex",
+            "args": [
+                "-synctex=1",
+                "-interaction=nonstopmode",
+                "-file-line-error",
+                // 아래 줄이 타이틀을 입력받아 LaTeX으로 넘기는 부분입니다.
+                "\\def\\sheetTitle{${input:sheetTitle}} \\input{${fileBasename}}"
+            ],
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
+                "panel": "new"
+            }
+        }
+    ],
+    "inputs": [
+        {
+            "id": "sheetTitle",
+            "type": "promptString",
+            "description": "Title of contacts sheets",
+            "default": "Contact Sheet"
+        }
+    ]
+}

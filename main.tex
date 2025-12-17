@@ -1,0 +1,87 @@
+\documentclass[a4paper, 10pt]{article}
+
+% [설정] 여백 및 용지 설정
+\usepackage[margin=1cm, top=3cm, bottom=1cm, left=1.5cm, right=1cm]{geometry}
+\usepackage{graphicx}
+% 이미지 회전 시 기준점을 중앙으로 잡기 위해 필요 (graphicx 확장 옵션)
+\usepackage[export]{adjustbox} 
+\usepackage{luacode} % Lua 스크립트 사용
+\usepackage{fancyhdr} % 헤더 설정용
+
+% [설정] 타이틀 (컴파일 인자가 없으면 기본값)
+\ifdefined\sheetTitle
+\else
+    \def\sheetTitle{Contact Sheet}
+\fi
+
+% --- 헤더/푸터 설정 ---
+\pagestyle{fancy}
+\fancyhf{} 
+\fancyhead[L]{\small \sheetTitle} % 좌측 상단 제목
+\fancyhead[R]{\small \thepage}    % 우측 상단 페이지 번호
+\renewcommand{\headrulewidth}{0.4pt}
+
+% --- 이미지 배치 간격 설정 ---
+\setlength{\parindent}{0pt}
+% 박스 사이의 간격을 약간 주어 회전된 이미지들이 겹치는 것 방지
+\setlength{\fboxsep}{1pt} 
+
+\begin{document}
+
+\begin{luacode*}
+    local lfs = require "lfs"
+    local path = "res"
+    
+    -- Configuration
+    local max_slots = 42
+    local cols = 6
+    
+    -- Loop through fixed positions 1 to 42
+    for i = 1, max_slots do
+        -- Try 4-digit padded format first (e.g., 0001.jpg)
+        local fullpath = path .. "/" .. string.format("%04d.jpg", i)
+        local attr = lfs.attributes(fullpath)
+        
+        -- If not found, try simple number format (e.g., 1.jpg)
+        if not attr then
+            fullpath = path .. "/" .. string.format("%d.jpg", i)
+            attr = lfs.attributes(fullpath)
+        end
+        
+        -- Create a fixed-width box for the cell (30mm)
+        tex.print("\\makebox[30mm][c]{%")
+        
+        if attr and attr.mode == "file" then
+            -- Scan image for orientation
+            local img_data = img.scan({filename = fullpath})
+            
+            if img_data then
+                local opts = ""
+                -- If height > width, rotate 90 degrees
+                if img_data.ysize > img_data.xsize then
+                    opts = "angle=90, "
+                end
+                -- Set size constraints (30mm x 20mm)
+                opts = opts .. "max width=30mm, max height=20mm, keepaspectratio, valign=m"
+                
+                tex.print("\\includegraphics[" .. opts .. "]{" .. fullpath .. "}%")
+            end
+        else
+            -- Placeholder to maintain grid alignment if file is missing
+            tex.print("\\phantom{\\rule{30mm}{20mm}}%")
+        end
+        
+        tex.print("}%") -- Close makebox
+        
+        -- Handle spacing and line breaks
+        if i % cols == 0 then
+            if i < max_slots then
+                tex.print("\\par\\vspace{13mm}")
+            end
+        else
+            tex.print("\\hspace{1mm}%")
+        end
+    end
+\end{luacode*}
+
+\end{document}
